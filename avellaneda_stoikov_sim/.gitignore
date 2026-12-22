@@ -1,1 +1,10 @@
-.venv
+# Build / packaging
+*.egg-info/
+build/
+dist/
+
+# Python / tests
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/

@@ -1,6 +1,6 @@
 # Avellaneda-Stoikov Market Making Simulator
 
-Simulateur de market making sur carnet d’ordres synthétique inspiré du modèle **Avellaneda–Stoikov (2008)**, intégré à **quant-grimoire**.
+Simulateur de market making sur carnet d’ordres synthétique inspiré du modèle **Avellaneda–Stoikov (2008)**.
 
 ## But du projet
 
