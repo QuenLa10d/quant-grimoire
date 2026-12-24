@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from sim import SimConfig, SimulationResult, simulate_episode
-from strategy import ASParams, AvellanedaStoikovStrategy
+from src.sim import SimConfig, SimulationResult, simulate_episode
+from src.strategy import ASParams, AvellanedaStoikovStrategy
 
 
 def make_params(

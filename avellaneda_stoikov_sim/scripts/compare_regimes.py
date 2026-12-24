@@ -2,20 +2,14 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import replace
-import numpy as np
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from src.metrics import aggregate_metrics, compute_episode_metrics
 from src.sim import SimConfig, simulate_episode
 from src.strategy import ASParams, AvellanedaStoikovStrategy
-
-
-def max_drawdown(pnls: np.ndarray) -> float:
-    peaks = np.maximum.accumulate(pnls)
-    drawdowns = peaks - pnls
-    return float(np.max(drawdowns))
 
 
 def summarize_regime(
@@ -26,34 +20,18 @@ def summarize_regime(
 ) -> dict[str, float | str]:
     strategy = AvellanedaStoikovStrategy(params)
 
-    final_pnls = np.empty(len(seeds), dtype=float)
-    drawdowns = np.empty(len(seeds), dtype=float)
-    rms_inventories = np.empty(len(seeds), dtype=float)
-    max_inventories = np.empty(len(seeds), dtype=float)
-    bid_rates = np.empty(len(seeds), dtype=float)
-    ask_rates = np.empty(len(seeds), dtype=float)
-
-    for i, seed in enumerate(seeds):
-        cfg = replace(base_cfg, seed=seed)
-        res = simulate_episode(params, cfg, strategy)
-
-        final_pnls[i] = res.final_pnl
-        drawdowns[i] = max_drawdown(res.pnls)
-        rms_inventories[i] = float(np.sqrt(np.mean(res.inventories.astype(float) ** 2)))
-        max_inventories[i] = float(res.max_abs_inventory)
-        bid_rates[i] = res.bid_fill_rate
-        ask_rates[i] = res.ask_fill_rate
+    episodes = [
+        compute_episode_metrics(
+            simulate_episode(params, replace(base_cfg, seed=seed), strategy)
+        )
+        for seed in seeds
+    ]
+    summary = aggregate_metrics(episodes)
 
     return {
         "regime": name,
         "gamma": params.gamma,
-        "pnl_mean": float(np.mean(final_pnls)),
-        "pnl_std": float(np.std(final_pnls, ddof=1)) if len(seeds) > 1 else 0.0,
-        "mdd_mean": float(np.mean(drawdowns)),
-        "rms_q": float(np.mean(rms_inventories)),
-        "max_q": float(np.max(max_inventories)),
-        "fill_b": float(np.mean(bid_rates)),
-        "fill_a": float(np.mean(ask_rates)),
+        **summary,
     }
 
 
@@ -98,7 +76,7 @@ def main() -> None:
     for r in rows:
         print(
             f"{r['regime']:<12} {r['pnl_mean']:>10.2f} {r['pnl_std']:>10.2f} "
-            f"{r['mdd_mean']:>10.2f} {r['rms_q']:>8.2f} {r['max_q']:>6.0f} "
+            f"{r['mdd_mean']:>10.2f} {r['rms_q_mean']:>8.2f} {r['max_q']:>6.0f} "
             f"{r['fill_b']:>8.3f} {r['fill_a']:>8.3f}"
         )
 

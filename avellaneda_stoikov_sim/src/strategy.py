@@ -38,3 +38,25 @@ class AvellanedaStoikovStrategy:
         if inventory <= -self.params.q_max:
             ask = np.inf
         return (float(bid),float(ask))
+
+@dataclass(frozen=True)
+class FixedSpreadParams:
+    half_spread: float
+    q_max: int
+    tick_size: float = 0.01
+
+
+class FixedSpreadStrategy:
+    """Référence naïve : demi-spread constant, aucun skew d'inventaire."""
+
+    def __init__(self, params: FixedSpreadParams) -> None:
+        if params.half_spread <= 0:
+            raise ValueError("half_spread doit être > 0")
+        self.params = params
+
+    def quotes(self, mid: float, inventory: int, tau: float) -> tuple[float | None, float | None]:
+        del tau
+        tick = self.params.tick_size
+        bid = None if inventory >= self.params.q_max else round((mid - self.params.half_spread) / tick) * tick
+        ask = None if inventory <= -self.params.q_max else round((mid + self.params.half_spread) / tick) * tick
+        return bid, ask

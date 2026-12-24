@@ -1,7 +1,7 @@
 import math
 import pytest
 
-from strategy import ASParams, AvellanedaStoikovStrategy
+from src.strategy import ASParams, AvellanedaStoikovStrategy
 
 # Crée les paramètres
 def make_params(
